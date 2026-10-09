@@ -70,5 +70,10 @@ t('stats do hero em linha digitada, não pílulas', /land-stats \+\.hj-chip/.tes
 t('sem segredo no index.html', !/ghp_[A-Za-z0-9]{20,}|sk-or-v1-|sk-ant-|vcp_[A-Za-z0-9]{20,}/.test(html));
 
 console.log('\n══════════════════════════');
+t('piso: seleção na identidade (ouro)', html.includes('::selection{background:rgba(245,183,61,.32)'));
+t('piso: foco visível (:focus-visible)', html.includes(':focus-visible{outline:2px solid var(--brand)'));
+t('piso: scrollbar temático', html.includes('scrollbar-color:var(--line)'));
+t('piso: placeholders legíveis', html.includes('::placeholder{color:var(--muted)'));
+t('piso: meta description', html.includes('<meta name="description"'));
 console.log(`RESULTADO: ${ok} ✓ / ${fail} ✗ ${fail === 0 ? '— MENTALISTA ÍNTEGRO 🔍' : '— HÁ REGRESSÕES!'}`);
 process.exit(fail === 0 ? 0 : 1);
