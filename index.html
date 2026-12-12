@@ -653,6 +653,14 @@ html.mo-on .land-stats .hj-chip{animation:ment-pop .55s cubic-bezier(.34,1.56,.6
         </div>
         <button class="btn" id="cfg-salvar">💾 Salvar perfil</button>
       </div>
+      <div class="cfgsec"><h3>💾 Backup dos seus dados</h3>
+        <p class="mini">Seu progresso (missões, diário, casos, XP, perfil e tema) vive só neste navegador. Baixe um arquivo <b>.json</b> pra guardar ou levar pra outro aparelho — e importe ele aqui quando precisar. Por segurança, a <b>conta local (senha e chave de recuperação) não vai no arquivo</b>: num aparelho novo, crie a conta de novo e importe o backup.</p>
+        <div class="perf-btns">
+          <button class="btn" id="cfg-exportar">⬇️ Exportar backup (.json)</button>
+          <button class="btn sec" id="cfg-importar" style="width:auto">📥 Importar backup (.json)</button>
+        </div>
+        <input type="file" id="cfg-importar-arq" accept=".json,application/json" hidden>
+      </div>
       <div class="cfgsec danger-z"><h3 style="color:var(--bad)">🗑️ Zona de perigo</h3>
         <p class="mini">Apaga <b>TUDO</b>: progresso, missões, diário, casos criados, conta local e perfil. Não tem volta nem lixeira.</p>
         <button class="btn perigo" id="cfg-apagar">🗑️ Apagar todos os meus dados</button>
@@ -810,7 +818,8 @@ const POLL='https://text.pollinations.ai/openai';
 const FILA_OR=['google/gemma-4-26b-a4b-it:free','inclusionai/ling-3.0-flash-vl:free','nex-agi/nex-n2.5-mini:free','nvidia/nemotron-3-super-120b-a12b:free'];
 const FILA_NV=['openai/gpt-oss-20b','nvidia/nemotron-3-super-120b-a12b'];
 let FAV={or:'',nv:''};
-function filas(){const or=[],nv=[];if(FAV.or)or.push(FAV.or);FILA_OR.forEach(m=>or.push(m));if(FAV.nv)nv.push(FAV.nv);FILA_NV.forEach(m=>nv.push(m));return{or,nv};}
+/* FAV só entra se estiver na allowlist do proxy (modelo velho/customizado seria recusado) */
+function filas(){const or=[],nv=[];if(FAV.or&&FILA_OR.includes(FAV.or))or.push(FAV.or);FILA_OR.forEach(m=>{if(!or.includes(m))or.push(m)});if(FAV.nv&&FILA_NV.includes(FAV.nv))nv.push(FAV.nv);FILA_NV.forEach(m=>{if(!nv.includes(m))nv.push(m)});return{or,nv};}
 /* 🚦 limite local do jogador (o proxy também protege do lado dele) */
 const LIM_JOGO=120;
 function contaUso(){const hoje=new Date().toISOString().slice(0,10);const d=store.getJ('mt_uso')||{};if(d.dia!==hoje)return 0;return d.n||0;}
@@ -823,7 +832,7 @@ async function callAI(msgs){
               {nome:'pollinations',url:POLL,body:{model:undefined,messages:msgs}}];
   for(const t of tent){
     try{
-      const body=t.provider?{provider:t.provider,model:t.model,messages:msgs}:{model:t.model||undefined,messages:msgs};
+      const body=t.provider?{provider:t.provider,model:t.model,messages:msgs,max_tokens:1500}:{model:t.model||undefined,messages:msgs,max_tokens:1500};
       const r=await fetch(t.url,{method:'POST',headers:{'Content-Type':'application/json','Origin':location.origin},body:JSON.stringify(body),signal:AbortSignal.timeout(90000)});
       if(!r.ok){erros.push(t.nome+' '+r.status);continue;}
       const d=await r.json();
@@ -1563,7 +1572,15 @@ function bindRev(){
    const m=store.getJ('mt_meus')||[];ok1.pub=!!ED.pub;if(ok1.pub){ok1.autor=sessao()||'anônimo';}
    m.push(ok1);store.setJ('mt_meus',m);store.setJ('mt_draft',null);ED=novoED();
    let srv='';
-   if(ok1.pub){try{const r=await fetch('https://caixa-agente-default-rtdb.firebaseio.com/mt_comun/'+ok1.id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({titulo:ok1.titulo,autor:ok1.autor,cod:codDe(ok1),ts:Date.now()}),signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;srv=' (e sincronizado no servidor 🎉)';}catch(e){srv=' — servidor indisponível, mas o CÓDIGO funciona 100%';}}
+   if(ok1.pub){try{
+     /* publicação segura: id imprevisível (crypto), caminho validado e
+        payload limitado — casando com as regras create-only do Firebase
+        (ver firebase-regras-mt_comun.json no repo). Sem isso, qualquer um
+        podia adivinhar o id (era só o relógio) e sobrescrever o caso. */
+     if(!/^meu_[A-Za-z0-9_-]{8,64}$/.test(ok1.id))throw 0;
+     const codPub=codDe(ok1);
+     if(codPub.length>60000)throw 0;
+     const r=await fetch('https://caixa-agente-default-rtdb.firebaseio.com/mt_comun/'+encodeURIComponent(ok1.id)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({titulo:String(ok1.titulo||'').slice(0,80),autor:String(ok1.autor||'anônimo').slice(0,40),cod:codPub,ts:Date.now()}),signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;srv=' (e sincronizado no servidor 🎉)';}catch(e){srv=' — servidor indisponível, mas o CÓDIGO funciona 100%';}}
    toast(ok1.pub?'🌐 publicado na comunidade'+srv:'💾 caso salvo! jogue em “Seus casos”');
    renderHome();ver('v-home');
   };
@@ -1620,7 +1637,7 @@ function valida(){
 }
 function paraCaso(){
  const slug=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'').slice(0,10)||'x';
- return {id:'meu_'+Date.now().toString(36),titulo:esc(ED.titulo.trim()),dif:ED.dif||1,difTxt:ED.dif===1?'INICIANTE':'EXIGENTE',cap:null,
+ return {id:'meu_'+Date.now().toString(36)+'_'+(crypto.getRandomValues?Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''):Math.random().toString(36).slice(2,18)),titulo:esc(ED.titulo.trim()),dif:ED.dif||1,difTxt:ED.dif===1?'INICIANTE':'EXIGENTE',cap:null,
   intro:esc(ED.intro.trim()).replace(/\n/g,'<br>'),
   personagens:ED.pers.filter(p=>p.nome.trim()).map((p,i)=>({id:slug(p.nome)+i,nome:esc(p.nome.trim()),papel:esc(p.papel.trim()||'suspeito'),temper:p.temper.trim()||'reservado',pac0:Math.max(1,Math.min(10,+p.pac0||5)),
    prompt:'Você é '+p.nome.trim()+', '+(p.papel.trim()||'suspeito')+'. TEMPERAMENTO: '+(p.temper.trim()||'reservado')+'. FICHA ÍNTIMA (seu segredo — nunca revele de uma vez, só sob a pergunta/confronto certo): '+p.segredo.trim()+' Fale em português, 2-5 frases, no seu temperamento. NUNCA invente fatos fora da sua ficha; se não souber algo, diga que não sabe/viu.'})),
@@ -1651,7 +1668,7 @@ function importarCaso(c,aviso){const m=meusCompletos();if(m.some(x=>x.titulo===c
 
 /* ═══ COMUNIDADE ═══ */
 let SERV_OK=null;
-async function testaServ(){try{const r=await fetch('https://caixa-agente-default-rtdb.firebaseio.com/mt_comun.json?x='+Date.now(),{signal:AbortSignal.timeout(7000)});SERV_OK=r.ok;}catch(e){SERV_OK=false;}const st=$('#cm-st');if(st)st.innerHTML=servTxt();}
+async function testaServ(){try{/* shallow: só confere se responde, sem baixar a comunidade inteira */const r=await fetch('https://caixa-agente-default-rtdb.firebaseio.com/mt_comun.json?shallow=true&x='+Date.now(),{signal:AbortSignal.timeout(7000)});SERV_OK=r.ok;}catch(e){SERV_OK=false;}const st=$('#cm-st');if(st)st.innerHTML=servTxt();}
 function servTxt(){return 'Servidor online: <b>'+(SERV_OK===null?'verificando…':SERV_OK?'✅ no ar':'✗ indisponível — modo CÓDIGOS ativo (funciona 100%)')+'</b><br>Compartilhe casos por <b>código</b>: exporte o seu, cole o de outra pessoa. Nada sai do seu navegador sem você mandar.';}
 function renderComunidade(){
  ver('v-comunidade');
@@ -2190,6 +2207,69 @@ $('#cfg-foto').onchange=e=>{
  };
  rd.readAsDataURL(f);
  e.target.value='';
+};
+/* ═══ BACKUP exportar/importar (JSON) ═══
+   Conta, sessão, contadores diários e cache de dossiê ficam FORA:
+   hash/chave de recuperação nunca vão pra arquivo, e contador
+   importado furaria o limite diário de IA. Importar substitui só
+   as chaves que vêm no arquivo — nada é apagado. */
+const BACKUP_FORA=['mt_conta','mt_sess','mt_uso','mt_mais_uso','mt_tour_v1'];
+function backupChaveOk(k){return typeof k==='string'&&/^mt_[a-z0-9_]+$/.test(k)&&BACKUP_FORA.indexOf(k)<0&&k.indexOf('mt_mais_w')!==0;}
+function coletarBackup(){
+ const dados={};
+ try{Object.keys(localStorage).filter(backupChaveOk).sort().forEach(k=>{dados[k]=localStorage.getItem(k);});}catch(e){}
+ return {app:'mentalista',tipo:'backup',versao:1,exportadoEm:new Date().toISOString(),dados};
+}
+function validarBackup(o){
+ if(!o||typeof o!=='object'||Array.isArray(o))return{erro:'esse arquivo não é um backup do Mentalista'};
+ if(o.app!=='mentalista'||o.tipo!=='backup')return{erro:'esse arquivo não é um backup do Mentalista'};
+ if(o.versao!==1)return{erro:'versão de backup não suportada ('+o.versao+')'};
+ const dados=o.dados;
+ if(!dados||typeof dados!=='object'||Array.isArray(dados))return{erro:'backup sem dados'};
+ const ks=Object.keys(dados);
+ if(!ks.length)return{erro:'backup vazio'};
+ if(ks.length>500)return{erro:'backup grande demais'};
+ let total=0;
+ for(const k of ks){
+  if(!backupChaveOk(k))return{erro:'chave não permitida no backup: '+k};
+  const v=dados[k];
+  if(typeof v!=='string')return{erro:'valor inválido em '+k};
+  total+=k.length+v.length;if(total>4000000)return{erro:'backup grande demais (máx. ~4 MB)'};
+  if(k==='mt_tema'){if(v!=='claro'&&v!=='escuro')return{erro:'tema inválido no backup'};}
+  else{try{JSON.parse(v);}catch(e){return{erro:'dado corrompido em '+k};}}
+ }
+ return{dados};
+}
+function aplicarBackup(dados){let n=0;Object.keys(dados).forEach(k=>{try{localStorage.setItem(k,dados[k]);n++;}catch(e){}});return n;}
+let backupPendente=null;
+$('#cfg-exportar').onclick=()=>{
+ const b=coletarBackup(),n=Object.keys(b.dados).length;
+ if(!n)return toast('nada pra exportar ainda 🙂');
+ const blob=new Blob([JSON.stringify(b,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='mentalista-backup-'+hojeISO()+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+ toast('⬇️ backup baixado ('+n+' itens) — guarda esse arquivo!');
+};
+$('#cfg-importar').onclick=()=>{
+ if(backupPendente){const n=aplicarBackup(backupPendente);backupPendente=null;toast('📥 backup importado ('+n+' itens) — recarregando…');setTimeout(()=>{try{window.location.reload();}catch(e){}},700);return;}
+ $('#cfg-importar-arq').click();
+};
+$('#cfg-importar-arq').onchange=e=>{
+ const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ if(f.size>5000000)return toast('⚠️ arquivo grande demais pra um backup');
+ const rd=new FileReader();
+ rd.onload=()=>{
+  let o;try{o=JSON.parse(String(rd.result||''));}catch(err){return toast('⚠️ esse arquivo não é um JSON válido');}
+  const v=validarBackup(o);
+  if(v.erro)return toast('⚠️ '+v.erro);
+  backupPendente=v.dados;
+  const b=$('#cfg-importar');b.classList.remove('sec');b.classList.add('perigo','confirma');
+  b.textContent='⚠️ Importar '+Object.keys(v.dados).length+' itens e substituir os atuais? Clique de novo';
+  clearTimeout(b._t);b._t=setTimeout(()=>{backupPendente=null;b.classList.remove('perigo','confirma');b.classList.add('sec');b.textContent='📥 Importar backup (.json)';},8000);
+ };
+ rd.readAsText(f);
 };
 $('#cfg-apagar').onclick=function(){
  if(!this.dataset.arm){

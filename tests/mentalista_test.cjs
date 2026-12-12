@@ -68,6 +68,24 @@ t('marca do olho em SVG no header e no hero', (html.match(/aria-label="Mentalist
 t('reveal ao rolar presente (IntersectionObserver)', /IntersectionObserver/.test(html));
 t('stats do hero em linha digitada, não pílulas', /land-stats \+\.hj-chip/.test(html.replace(/\n/g, ' ')) || /\.land-stats \.hj-chip/.test(html));
 
+// ─── 💾 backup exportar/importar ───
+t('backup: botões exportar/importar nas configurações', !!doc.querySelector('#cfg-exportar') && !!doc.querySelector('#cfg-importar') && !!doc.querySelector('#cfg-importar-arq'));
+{
+  const w = dom.window;
+  w.localStorage.setItem('mt_log', '{"w1d1":1}');
+  w.localStorage.setItem('mt_conta', '{"hash":"x"}');
+  w.localStorage.setItem('mt_uso', '{"dia":"2026-01-01","n":99}');
+  w.localStorage.setItem('mt_tema', 'claro');
+  const b = w.coletarBackup();
+  t('backup: coleta progresso e tema', b.app === 'mentalista' && b.dados.mt_log === '{"w1d1":1}' && b.dados.mt_tema === 'claro');
+  t('backup: conta e contador de uso NUNCA exportam', !('mt_conta' in b.dados) && !('mt_uso' in b.dados));
+  t('backup: válido passa na validação', !!w.validarBackup(b).dados);
+  t('backup: app errado é recusado', !!w.validarBackup({app:'outro', tipo:'backup', versao:1, dados:{mt_log:'{}'}}).erro);
+  t('backup: chave mt_conta importada é recusada', !!w.validarBackup({app:'mentalista', tipo:'backup', versao:1, dados:{mt_conta:'{}'}}).erro);
+  t('backup: JSON corrompido é recusado', !!w.validarBackup({app:'mentalista', tipo:'backup', versao:1, dados:{mt_log:'{oops'}}).erro);
+  t('backup: aplicar grava e conta itens', w.aplicarBackup({mt_diario:'[]'}) === 1 && w.localStorage.getItem('mt_diario') === '[]');
+}
+
 // ─── segurança ───
 t('sem segredo no index.html', !/ghp_[A-Za-z0-9]{20,}|sk-or-v1-|sk-ant-|vcp_[A-Za-z0-9]{20,}/.test(html));
 
