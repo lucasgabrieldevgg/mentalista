@@ -2594,6 +2594,8 @@ function targetOf(ev){
   if(!el)return null;
   if(el.disabled||el.getAttribute('aria-disabled')==='true')return null;
   if(el.closest('[hidden]'))return null;
+  /* sons so na apresentacao (#v-land); treino/app sem som de interface */
+  if(!el.classList.contains('snd-toggle')&&!el.closest('#v-land'))return null;
   return el;
 }
 /* audio so inicializa apos a primeira interacao; nenhum som ao carregar */
@@ -2642,6 +2644,11 @@ btn.addEventListener('click',function(){
   paint(); if(enabled)play('confirm',btn);
 });
 (document.body||document.documentElement).appendChild(btn);
+/* botao de som so aparece na apresentacao; nunca sobrepoe o app */
+var landView=document.getElementById('v-land');
+function syncSndToggle(){btn.style.display=(landView&&!landView.hidden)?'':'none';}
+syncSndToggle();
+if(landView&&window.MutationObserver)new MutationObserver(syncSndToggle).observe(landView,{attributes:true,attributeFilter:['hidden']});
 /* reveals nunca presos: IO de threshold 0 + fallback do que esta na tela */
 function revealAll(){
   document.querySelectorAll('.reveal:not(.in),.mo-r:not(.mo-in)').forEach(function(el){
