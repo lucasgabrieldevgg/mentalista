@@ -41,6 +41,6 @@ MIT — see [LICENSE](LICENSE).
 ## Development
 ```bash
 npm ci
-npm test   # 27-check suite (jsdom)
+npm test   # 32-check suite (jsdom)
 ```
 Tests run on push via GitHub Actions.
