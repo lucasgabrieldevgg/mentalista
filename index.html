@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 /* ═══ v5 — MENTALISTA · escuro moderno + âmbar ═══ */
-:root{--bg:#0b0c10;--bg2:#121419;--bg3:#171a21;--tx:#f2f3f6;--muted:#98a0ad;--brand:#f5b73d;--brand2:#ffd268;--hot:#ff8a3d;--ok:#3ecf8e;--bad:#f0604d;--line:#23262e;--line2:#2e323c}
+:root{--ease-out:cubic-bezier(.22,.61,.36,1);--bg:#0b0c10;--bg2:#121419;--bg3:#171a21;--tx:#f2f3f6;--muted:#98a0ad;--brand:#f5b73d;--brand2:#ffd268;--hot:#ff8a3d;--ok:#3ecf8e;--bad:#f0604d;--line:#23262e;--line2:#2e323c}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
   /* piso de acabamento: superfícies do navegador na identidade */
@@ -22,12 +22,12 @@
   ::-webkit-scrollbar{width:10px}
   ::-webkit-scrollbar-track{background:transparent}
   ::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;border:2px solid var(--bg)}
-  input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
+  input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 b,strong{font-weight:600}
 body{background:var(--bg);color:var(--tx);font-family:'Spectral',Georgia,'Times New Roman',serif;font-size:15.5px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 420px at 80% -8%,rgba(245,183,61,.07),transparent 60%)}
 button{font:inherit;font-family:'Special Elite','Courier New',monospace;cursor:pointer;border:0;color:inherit;background:none}
-input,textarea,select{font:inherit}
+input,textarea,select{font:inherit;font-size:16px}
 ::selection{background:rgba(245,183,61,.35)}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;position:sticky;top:0;z-index:6;background:rgba(11,12,16,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:400;font-size:18px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -383,7 +383,7 @@ h1{font-size:23px}.sheet{padding:18px}.ccap{width:92px;height:92px}.hero{height:
 .perf-btns{display:flex;gap:8px;flex-wrap:wrap}
 .perf-btns .btn{margin-top:0;width:auto;padding:9px 14px;font-size:13px}
 .danger-z{border-color:rgba(240,96,77,.35)}
-.btn.perigo{background:#f0604d;color:#fff}
+.btn.perigo{background:#f0604d;color:#2b0d08;font-weight:700}
 .btn.perigo.confirma{animation:pulsad 1s infinite}
 @keyframes pulsad{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
 /* patentes */
@@ -500,6 +500,33 @@ html[data-tema="claro"] .nota{-webkit-text-fill-color:transparent}
 .reveal{opacity:0;transform:translateY(14px)}
 .reveal.in{opacity:1;transform:none;transition:opacity .55s ease,transform .55s ease}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
+  /* Refinamento UX: alvos de toque ≥44px, foco em campos, estados e ritmo */
+  input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .hb,.rst,.tab,.chip,.mini-chip,.mais,.strip button,.perf-btns .btn,.ccard2 .cb .btn,.wst,.top,.tema-b{min-height:44px}
+  .hb{display:inline-flex;align-items:center}
+  .gear{width:44px;height:44px}
+  .dml{align-items:center}
+  .dml .dchk{min-width:44px;height:44px;border-radius:12px}
+  .fitem .fdel,.fitem .fai{min-width:44px;min-height:44px}
+  #glo .gclose{min-width:44px;min-height:44px}
+  .cform button{min-height:44px}
+  .ccard[role="button"],.pcard[role="button"],.pista[role="button"]{text-align:left}
+  .ccard:focus-visible,.pcard:focus-visible,.pista:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+  .btn{transition:filter 160ms var(--ease-out),transform 120ms var(--ease-out)}
+  .ccard,.pcard{transition:border-color 180ms var(--ease-out),transform 200ms var(--ease-out)}
+  h1,h2,h3{text-wrap:balance}
+  p{text-wrap:pretty}
+  .painel,.sub,.lição p{max-width:68ch}
+  @media(max-width:480px){
+    main{padding:16px 12px 110px}
+    .sheet{padding:20px 16px}
+    header{padding:10px 12px}
+    .hbtns{max-width:58vw}
+    .ccard{gap:12px;padding:12px}
+    .m{max-width:94%}
+    .chatbox{height:min(390px,58dvh)}
+  }
 </style>
 </head>
 <body>
@@ -684,7 +711,7 @@ html[data-tema="claro"] .nota{-webkit-text-fill-color:transparent}
     <div class="sheet" id="cm-box"></div>
   </section>
 </main>
-<div class="toast" id="toast"></div>
+<div class="toast" role="status" aria-live="polite" id="toast"></div>
 <aside id="glo" hidden>
   <h3>📚 Tabela de termos <button class="gclose" id="glo-x" title="fechar">✕</button></h3>
   <div class="gsub">Palavras difíceis aparecem <mark class="glo-t">destacadas assim</mark> no texto — toque nelas pra ver o significado aqui — a tabela completa de termos do ofício.</div>
@@ -885,7 +912,7 @@ function abrirCasos(c){
 }
 function cardCaso(c,i){
   const cap=c.cap?`<img class="ccap" src="${c.cap}" alt="">`:`<div class="ccap ccap-x">🗂️</div>`;
-  return `<div class="ccard" data-i="${i}">${cap}<div class="cinf"><span class="dif ${c.dif===1?'d1':'d2'}">${c.difTxt}</span><b>${esc(c.titulo)}</b><small>${c.personagens.length} suspeitos · ${c.pistas.length} pistas · interrogatório livre · parecer de raciocínio</small></div></div>`;
+  return `<div class="ccard" data-i="${i}" role="button" tabindex="0" aria-label="Abrir caso: ${esc(c.titulo)}">${cap}<div class="cinf"><span class="dif ${c.dif===1?'d1':'d2'}">${c.difTxt}</span><b>${esc(c.titulo)}</b><small>${c.personagens.length} suspeitos · ${c.pistas.length} pistas · interrogatório livre · parecer de raciocínio</small></div></div>`;
 }
 function renderDossie(){
   $('#t-dossie').innerHTML=`${C.cap?`<div class="hero" style="background-image:url('${C.cap}')"></div>`:''}<span class="badge">${C.difTxt}</span><h2>${esc(C.titulo)}</h2><p>${C.intro}</p><p style="color:var(--muted);font-size:13px">🎓 Antes de interrogar: comece com perguntas ABERTAS (“conte o que você viu”) — só depois confronte com evidências. E mantenha uma hipótese alternativa viva (aba Caderno).</p>`;
@@ -893,9 +920,9 @@ function renderDossie(){
 function renderPistas(){
   $('#n-pistas').textContent=`(${EXAM.size}/${C.pistas.length})`;
   $('#t-pistas').innerHTML='<p style="color:var(--muted);font-size:13px;margin-bottom:12px">Toque pra examinar. Uma boa investigação pergunta de cada pista: <i>o que isso indica?</i> e <i>o que isso EXCLUI?</i></p>'+C.pistas.map((p,ix)=>`
-    <div class="pista" data-p="${p.id}"><span class="num">${ix+1}</span><div class="pdiv"><b>🔎 ${esc(p.titulo)}</b><span class="onde">— ${esc(p.onde)}</span><div class="corpo">${p.corpo}${p.ins?`<span class="tagins">💡 ${esc(p.ins)}</span>`:''}</div></div></div>`).join('');
+    <div class="pista" data-p="${p.id}" role="button" tabindex="0" aria-expanded="false"><span class="num">${ix+1}</span><div class="pdiv"><b>🔎 ${esc(p.titulo)}</b><span class="onde">— ${esc(p.onde)}</span><div class="corpo">${p.corpo}${p.ins?`<span class="tagins">💡 ${esc(p.ins)}</span>`:''}</div></div></div>`).join('');
   document.querySelectorAll('.pista').forEach(el=>el.onclick=()=>{
-    el.classList.toggle('aberta');
+    el.setAttribute('aria-expanded',el.classList.toggle('aberta'));
     if(el.classList.contains('aberta')&&!EXAM.has(el.dataset.p)){
       EXAM.add(el.dataset.p); store.setJ('mt_prog_'+C.id,{ex:[...EXAM]}); renderPistas(); renderRoad();
       const p=C.pistas.find(x=>x.id===el.dataset.p);
@@ -906,7 +933,7 @@ function renderPistas(){
   C.pistas.forEach(p=>{ if(EXAM.has(p.id)) document.querySelector(`.pista[data-p="${p.id}"]`)?.classList.add('examinada'); });
 }
 function renderPers(){
-  $('#grid-pers').innerHTML=C.personagens.map(p=>`<div class="pcard" data-id="${p.id}">${retrato(p)}<b>${esc(p.nome)}</b><small>${esc(p.papel)}</small><span class="temper">${esc(p.temper)}</span></div>`).join('');
+  $('#grid-pers').innerHTML=C.personagens.map(p=>`<div class="pcard" data-id="${p.id}" role="button" tabindex="0">${retrato(p)}<b>${esc(p.nome)}</b><small>${esc(p.papel)}</small><span class="temper">${esc(p.temper)}</span></div>`).join('');
   document.querySelectorAll('.pcard').forEach(el=>el.onclick=()=>abrirInterrog(C.personagens.find(x=>x.id===el.dataset.id)));
 }
 /* ═══ trilha do caso (roadmap) + progresso persistente ═══ */
@@ -1881,7 +1908,7 @@ function renderProg(){
    <div class="pw-b">
     <div class="lic">${P.base}</div>
     <h4 style="font-size:12px;color:var(--brand2);margin:14px 0 4px;letter-spacing:.1em;text-transform:uppercase">7 missões da semana</h4>
-    ${P.missoes.map((mm,i)=>`<div class="dml ${getLog()['w'+P.n+'d'+(i+1)]?'ok':''}" data-w="${P.n}" data-d="${i+1}"><button class="dchk" aria-label="marcar">✓</button><div class="dtx">${esc(mm)}</div><span class="dxp">+10</span></div>`).join('')}
+    ${P.missoes.map((mm,i)=>`<div class="dml ${getLog()['w'+P.n+'d'+(i+1)]?'ok':''}" data-w="${P.n}" data-d="${i+1}"><button class="dchk" aria-pressed="${getLog()['w'+P.n+'d'+(i+1)]?'true':'false'}" aria-label="Marcar missão: ${esc(mm)}">✓</button><div class="dtx">${esc(mm)}</div><span class="dxp">+10</span></div>`).join('')}
     <div class="pw-quote">“${esc(P.chave)}”</div>
    </div></details>`;
  });
@@ -2277,6 +2304,14 @@ ver('v-land');
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.1});
   els.forEach(function(el,i){el.classList.add('reveal');el.style.transitionDelay=(i%3)*70+'ms';io.observe(el);});
 })();
+</script>
+<script>
+/* Teclado: cartões/pistas com role=button respondem a Enter/Espaço */
+document.addEventListener('keydown',function(e){
+ var el=e.target.closest&&e.target.closest('.ccard[role="button"],.pcard[role="button"],.pista[role="button"]');
+ if(!el||(e.key!=='Enter'&&e.key!==' '))return;
+ e.preventDefault();el.click();
+});
 </script>
 </body>
 </html>
