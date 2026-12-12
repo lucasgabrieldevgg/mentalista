@@ -2583,5 +2583,20 @@ if('IntersectionObserver' in window){
 setTimeout(revealAll,2500); setTimeout(revealAll,6000);
 })();
 </script>
+
+<style>
+/* vida-visivel: assinatura viva na primeira tela (continua, sem depender de toque/rolagem) */
+
+.land-hero{position:relative}
+.land-hero::after{content:"";position:absolute;left:-6px;right:-6px;top:0;height:46px;background:rgba(245,183,61,.07);border-top:2px solid rgba(245,183,61,.55);pointer-events:none;animation:vv-scan 4.6s ease-in-out infinite alternate}
+@keyframes vv-scan{from{transform:translateY(4px);opacity:.3}50%{opacity:1}to{transform:translateY(460px);opacity:.3}}
+.ficha-mark svg circle,.brand .logo svg circle{animation:vv-olhar 3.6s ease-in-out infinite}
+@keyframes vv-olhar{0%,18%{transform:translate(-4.5px,1px)}42%,62%{transform:translate(4.5px,-1px)}84%,100%{transform:translate(-4.5px,1px)}}
+html.mo-on .ment-ticker-track{animation-duration:9s}
+.land-cta .btn:first-child{animation:vv-cta 2.6s ease-in-out infinite}
+@keyframes vv-cta{0%,100%{transform:translateY(0) scale(1);box-shadow:0 0 0 0 rgba(245,183,61,0)}50%{transform:translateY(-2px) scale(1.015);box-shadow:0 0 0 7px rgba(245,183,61,.20)}}
+@media (prefers-reduced-motion:reduce){.land-hero::after{display:none}.ficha-mark svg circle,.brand .logo svg circle,.land-cta .btn:first-child{animation:none!important}}
+
+</style>
 </body>
 </html>
