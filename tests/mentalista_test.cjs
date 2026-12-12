@@ -45,7 +45,7 @@ t('programa de 84 missões presente', /\/84|84 miss/.test(html));
 // ─── identidade noir (não pode virar AI slop) ───
 t('display em Special Elite (máquina de escrever)', /h1\{font-family:'Special Elite'/.test(html));
 t('Special Elite carregada no Google Fonts', /family=Special\+Elite/.test(html));
-t('favicon 🧠 data-URI único', (html.match(/rel="icon"/g) || []).length === 1 && /rel="icon"/.test(html));
+t('favicon SVG (olho) data-URI único', (html.match(/rel="icon"/g) || []).length === 1 && /rel="icon"/.test(html));
 t('prefers-reduced-motion respeitado', /@media \(prefers-reduced-motion:reduce\)/.test(html));
 t('nav mobile com affordance de scroll (fade)', /mask-image:linear-gradient/.test(html));
 
@@ -64,6 +64,8 @@ t('corpo em Spectral (nada de Inter/Roboto/system como personalidade)', /font-fa
 t('zero gradiente decorativo (sobram só os 3 funcionais: fade do hero + 2 máscaras de scroll)', (html.match(/linear-gradient/g) || []).length === 3);
 t('chrome digitado: botões em Special Elite', /button\{font:inherit;font-family:'Special Elite'/.test(html));
 t('hero sem emoji-acima-do-título (ficha de arquivo digitada)', /ficha-linha/.test(html) && !/land-logo/.test(html));
+t('marca do olho em SVG no header e no hero', (html.match(/aria-label="Mentalista"/g)||[]).length>=2 && /ficha-mark/.test(html));
+t('reveal ao rolar presente (IntersectionObserver)', /IntersectionObserver/.test(html));
 t('stats do hero em linha digitada, não pílulas', /land-stats \+\.hj-chip/.test(html.replace(/\n/g, ' ')) || /\.land-stats \.hj-chip/.test(html));
 
 // ─── segurança ───

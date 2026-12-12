@@ -1,6 +1,8 @@
 [🇧🇷 Português](README.pt-BR.md)
 
-# 🧠 Mentalist
+# Mentalist
+
+<img src="assets/logo.svg" alt="Mentalist logo" width="72">
 
 [![tests](https://github.com/lucasgabrieldevgg/mentalista/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasgabrieldevgg/mentalista/actions/workflows/ci.yml)
 
@@ -41,6 +43,6 @@ MIT — see [LICENSE](LICENSE).
 ## Development
 ```bash
 npm ci
-npm test   # 32-check suite (jsdom)
+npm test   # 34-check suite (jsdom)
 ```
 Tests run on push via GitHub Actions.
