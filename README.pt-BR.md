@@ -4,7 +4,7 @@
 
 <img src="assets/logo.svg" alt="Logo do Mentalista" width="72">
 
-[![testes](https://github.com/lucasgabrieldevgg/mentalista/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasgabrieldevgg/mentalista/actions/workflows/ci.yml)
+[![testes](https://github.com/lucsdevgg/mentalista/actions/workflows/ci.yml/badge.svg)](https://github.com/lucsdevgg/mentalista/actions/workflows/ci.yml)
 
 **Treinador de mentalista** — o app te dá missões diárias pra aprender a observar, ler comportamento e pensar como um investigador. *“As pessoas mostram quem são o tempo todo. Você só precisa observar.”*
 
@@ -33,9 +33,9 @@ Casos fair-play com interrogatório por IA ficam como prática avançada de dedu
 Editor assistido (a IA rascunha o caso inteiro a partir de 1 frase), casos privados, comunidade por códigos, conta **sem e-mail** (apelido + senha + chave de recuperação).
 
 ## 🌐 Teste agora
-**https://lucasgabrieldevgg.github.io/mentalista** — grátis, sem conta; teu progresso fica no teu navegador.
+**https://lucsdevgg.github.io/mentalista** — grátis, sem conta; teu progresso fica no teu navegador.
 
-Feito por [lucasgabrieldevgg](https://github.com/lucasgabrieldevgg) 💚
+Feito por [lucsdevgg](https://github.com/lucsdevgg) 💚
 
 ## Licença
 MIT — vê o arquivo [LICENSE](LICENSE).

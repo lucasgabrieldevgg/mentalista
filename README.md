@@ -4,7 +4,7 @@
 
 <img src="assets/logo.svg" alt="Mentalist logo" width="72">
 
-[![tests](https://github.com/lucasgabrieldevgg/mentalista/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasgabrieldevgg/mentalista/actions/workflows/ci.yml)
+[![tests](https://github.com/lucsdevgg/mentalista/actions/workflows/ci.yml/badge.svg)](https://github.com/lucsdevgg/mentalista/actions/workflows/ci.yml)
 
 **Mentalist trainer** — the app gives you daily missions to learn how to observe, read behavior and think like an investigator. *"People show who they are all the time. You just need to observe."*
 
@@ -33,9 +33,9 @@ Fair-play cases with AI interrogation serve as advanced deduction practice. The 
 Assisted editor (the AI drafts the whole case from 1 sentence), private cases, community via codes, **no-email account** (nickname + password + recovery key).
 
 ## 🌐 Try it now
-**https://lucasgabrieldevgg.github.io/mentalista** — free, no account; your progress stays in your browser.
+**https://lucsdevgg.github.io/mentalista** — free, no account; your progress stays in your browser.
 
-Made by [lucasgabrieldevgg](https://github.com/lucasgabrieldevgg) 💚
+Made by [lucsdevgg](https://github.com/lucsdevgg) 💚
 
 ## License
 MIT — see [LICENSE](LICENSE).
