@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mentalist-lucsdevgg.vercel.app/sitemap.xml

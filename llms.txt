@@ -1,0 +1,9 @@
+# Mentalist (Mentalista)
+
+> A mentalist/investigator trainer in Brazilian Portuguese: a daily observation mission and streak, a 12-week program, fair-play investigation cases with AI interrogation, a reading journal with AI coaching, scene challenges, a methodology school (PEACE, biases, Locard) and a glossary. Users can create their own cases and optionally publish them to a community. Free, in the browser; progress stays on the device.
+
+## Links
+- [App](https://mentalist-lucsdevgg.vercel.app/)
+- [Privacy](https://mentalist-lucsdevgg.vercel.app/privacy.html)
+- [Terms of use](https://mentalist-lucsdevgg.vercel.app/terms.html)
+- [Source code](https://github.com/lucsdevgg/mentalist)
